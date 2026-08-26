@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Reonic 3D — premium 3D models for creators." />
-  <title>Reonic 3D — Premium 3D Models</title>
+  <title>Reonic 3D — ZBrush Asset & Model Marketplace</title>
 
-  <!-- Interactive 3D viewer -->
-  <script type="module"
-    src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <!-- Interactive 3D Viewer -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  
+  <!-- Official Google Identity Services SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
+  <!-- Official Razorpay Checkout SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
   <style>
     :root {
@@ -26,7 +30,7 @@
     * { box-sizing:border-box; margin:0; padding:0; }
     html { scroll-behavior:smooth; }
     body {
-      font-family: Inter, Arial, sans-serif;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
       background:
         radial-gradient(circle at 20% 15%, rgba(251, 191, 36, 0.18), transparent 35%),
         radial-gradient(circle at 80% 30%, rgba(245, 158, 11, 0.12), transparent 30%),
@@ -36,9 +40,9 @@
       line-height: 1.5;
     }
     a { color:inherit; text-decoration:none; }
-    button, input, select { font:inherit; }
-    button { cursor:pointer; }
+    button { cursor:pointer; font:inherit; }
 
+    /* Navigation */
     .nav {
       position:sticky; top:0; z-index:50;
       display:flex; align-items:center; justify-content:space-between;
@@ -58,11 +62,11 @@
     .nav-links { display:flex; gap:25px; color:#e4e4e7; font-size:14px; }
     .nav-links a:hover { color:var(--yellow-bright); }
     .nav-actions { display:flex; gap:10px; align-items:center; }
-    .icon-btn, .menu-btn {
+    .icon-btn {
       background:var(--panel2); color:white; border:1px solid var(--border);
-      padding:9px 12px; border-radius:10px; transition:0.2s;
+      padding:9px 14px; border-radius:10px; transition:0.2s;
     }
-    .icon-btn:hover, .menu-btn:hover { border-color:var(--yellow-bright); }
+    .icon-btn:hover { border-color:var(--yellow-bright); }
     .login-btn, .primary {
       border:0; color:#000; font-weight:700; padding:11px 18px; border-radius:11px;
       background: linear-gradient(135deg, var(--yellow-bright), var(--yellow));
@@ -73,116 +77,100 @@
       box-shadow: 0 10px 35px rgba(251, 191, 36, 0.5);
       transform: translateY(-1px);
     }
-    .menu-btn { display:none; }
 
+    /* Hero */
     .hero {
-      min-height:690px;
+      min-height:550px;
       display:grid; grid-template-columns:1fr 1fr; gap:50px;
-      align-items:center; padding:70px 7%;
+      align-items:center; padding:60px 7%;
     }
     .badge {
       display:inline-flex; padding:7px 14px; border:1px solid rgba(251, 191, 36, 0.4);
       background: rgba(251, 191, 36, 0.1); color: var(--yellow-bright);
       border-radius:999px; font-size:13px; margin-bottom:20px; font-weight:600;
     }
-    h1 { font-size:clamp(46px,6vw,78px); line-height:1.02; letter-spacing:-3px; }
+    h1 { font-size:clamp(42px,5vw,72px); line-height:1.05; letter-spacing:-2px; }
     .gradient-text {
       background: linear-gradient(90deg, var(--white), var(--yellow-glow), var(--yellow-bright));
       -webkit-background-clip:text; color:transparent;
     }
-    .hero p { color:var(--muted); font-size:18px; max-width:610px; margin:24px 0 30px; }
-    .hero-buttons { display:flex; gap:12px; flex-wrap:wrap; }
-    .secondary {
-      padding:11px 18px; border-radius:11px; color:white;
-      background:transparent; border:1px solid var(--border); transition:0.2s;
-    }
-    .secondary:hover { border-color:var(--yellow-bright); color:var(--yellow-glow); }
+    .hero p { color:var(--muted); font-size:17px; max-width:550px; margin:20px 0 28px; }
+    
     .viewer-wrap {
-      min-height:500px; border:1px solid var(--border); border-radius:25px;
+      min-height:450px; border:1px solid var(--border); border-radius:25px;
       background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.15), rgba(13, 12, 10, 0.9));
       box-shadow:0 30px 100px rgba(0,0,0,.6);
       overflow:hidden; position:relative;
     }
-    model-viewer { width:100%; height:500px; background:transparent; }
+    model-viewer { width:100%; height:450px; background:transparent; }
     .viewer-label {
       position:absolute; left:18px; bottom:18px; z-index:2;
       padding:8px 12px; background:rgba(0,0,0,.65); backdrop-filter:blur(10px);
       border:1px solid var(--border); border-radius:10px; font-size:12px; color:var(--yellow-glow);
     }
 
-    section { padding:75px 7%; }
-    .section-head { display:flex; justify-content:space-between; align-items:end; margin-bottom:28px; gap:20px; }
-    .section-head h2 { font-size:36px; }
-    .section-head p { color:var(--muted); }
-    .grid {
-      display:grid; grid-template-columns:repeat(4,1fr); gap:18px;
+    /* ZBrush Toolbar Panel */
+    .zbrush-toolbar {
+      background: rgba(22, 20, 16, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin: 20px 7% 40px;
+      backdrop-filter: blur(10px);
     }
+    .zbrush-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .zb-tabs { display: flex; gap: 10px; }
+    .zb-tab {
+      background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; transition: 0.2s;
+    }
+    .zb-tab.active, .zb-tab:hover {
+      background: rgba(251, 191, 36, 0.15); color: var(--yellow-bright); border-color: var(--yellow-bright);
+    }
+    .zb-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+    }
+    .zb-item {
+      background: #000; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      text-align: center; transition: 0.2s; cursor: pointer;
+    }
+    .zb-item:hover { transform: translateY(-3px); border-color: var(--yellow-bright); }
+    .zb-icon { font-size: 28px; margin-bottom: 6px; display: block; color: var(--yellow-glow); }
+    .zb-item span { font-size: 11px; color: var(--muted); display: block; font-weight: 600; }
+
+    /* Product Grid */
+    section { padding:40px 7% 60px; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; margin-bottom:28px; gap:20px; }
+    .section-head h2 { font-size:32px; }
+    .section-head p { color:var(--muted); }
+    
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
     .card {
       background: rgba(22, 20, 16, 0.85); border:1px solid var(--border);
       border-radius:18px; overflow:hidden; transition:.25s;
     }
     .card:hover { transform:translateY(-5px); border-color:var(--yellow-bright); box-shadow: 0 10px 30px rgba(245, 158, 11, 0.15); }
     .thumb {
-      height:220px; display:grid; place-items:center;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.22), transparent 50%),
-        #14120e;
+      height:190px; display:grid; place-items:center;
+      background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.22), transparent 50%), #14120e;
       color: var(--yellow-bright); font-size:52px;
     }
     .card-body { padding:16px; }
-    .card h3 { font-size:17px; margin-bottom:5px; }
+    .card h3 { font-size:16px; margin-bottom:4px; }
     .meta { color:var(--muted); font-size:12px; }
-    .price-row { display:flex; justify-content:space-between; align-items:center; margin-top:15px; }
+    .price-row { display:flex; justify-content:space-between; align-items:center; margin-top:14px; }
     .price { font-weight:800; font-size:18px; color:var(--yellow-glow); }
     .buy {
       background: rgba(245, 158, 11, 0.15); color: var(--yellow-bright);
-      border:1px solid rgba(245, 158, 11, 0.3); padding:8px 11px; border-radius:9px; font-weight:600;
+      border:1px solid rgba(245, 158, 11, 0.3); padding:8px 12px; border-radius:9px; font-weight:600;
       transition: 0.2s;
     }
     .buy:hover { background: var(--yellow); color:#000; }
 
-    .categories { grid-template-columns:repeat(6,1fr); }
-    .cat {
-      padding:24px 14px; text-align:center; background:var(--panel);
-      border:1px solid var(--border); border-radius:16px;
-      transition:.2s;
-    }
-    .cat:hover { border-color:var(--yellow-bright); transform:translateY(-3px); background:var(--panel2); }
-    .cat-icon { font-size:28px; margin-bottom:8px; }
-    .cat span { color:#e4e4e7; font-size:13px; }
-
-    .features {
-      display:grid; grid-template-columns:repeat(4,1fr); gap:18px;
-    }
-    .feature {
-      padding:24px; background:var(--panel); border:1px solid var(--border); border-radius:18px;
-    }
-    .feature b { display:block; margin:12px 0 7px; color:var(--yellow-glow); }
-    .feature p { color:var(--muted); font-size:14px; }
-
-    .newsletter {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.05));
-      border:1px solid var(--border); border-radius:24px; padding:45px;
-      text-align:center;
-    }
-    .newsletter h2 { font-size:36px; margin-bottom:10px; }
-    .newsletter p { color:var(--muted); margin-bottom:20px; }
-    .email-box { display:flex; max-width:550px; margin:auto; gap:8px; }
-    .email-box input {
-      flex:1; padding:13px 15px; border-radius:11px;
-      border:1px solid var(--border); background:#0d0c0a; color:white;
-      outline:none;
-    }
-    .email-box input:focus { border-color:var(--yellow-bright); }
-
-    footer {
-      padding:40px 7%; border-top:1px solid var(--border); color:var(--muted);
-      display:flex; justify-content:space-between; gap:30px; flex-wrap:wrap;
-    }
-    footer strong { color:white; }
-    .footer-links { display:flex; gap:20px; flex-wrap:wrap; font-size:13px; }
-    .footer-links a:hover { color:var(--yellow-bright); }
-
+    /* Modals & Cart */
     .modal {
       display:none; position:fixed; inset:0; z-index:100;
       background:rgba(0,0,0,.8); backdrop-filter:blur(8px);
@@ -190,46 +178,36 @@
     }
     .modal.active { display:flex; }
     .modal-box {
-      width:min(440px,100%); background:var(--panel); border:1px solid var(--border);
-      border-radius:20px; padding:25px;
+      width:min(420px,100%); background:var(--panel); border:1px solid var(--border);
+      border-radius:20px; padding:28px; text-align:center; position:relative;
     }
-    .modal-box h2 { margin-bottom:18px; }
-    .field { margin-bottom:12px; }
-    .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; }
+    .modal-box h2 { margin-bottom:18px; text-align:left; font-size:22px; }
+    .field { margin-bottom:14px; text-align:left; }
+    .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
     .field input {
       width:100%; padding:12px; background:#0d0c0a; color:white;
       border:1px solid var(--border); border-radius:10px; outline:none;
     }
-    .field input:focus { border-color:var(--yellow-bright); }
-    .close { float:right; background:none; border:0; color:white; font-size:24px; cursor:pointer; }
+    .close { position:absolute; right:20px; top:20px; background:none; border:0; color:white; font-size:24px; cursor:pointer; }
+    .google-wrap { margin-top:16px; display:flex; justify-content:center; }
 
     .cart {
-      position:fixed; right:-410px; top:0; height:100%; width:min(410px,100%);
+      position:fixed; right:-420px; top:0; height:100%; width:min(420px,100%);
       background:var(--panel); z-index:90; border-left:1px solid var(--border);
-      padding:25px; transition:.3s; box-shadow:-20px 0 70px rgba(0,0,0,.5);
+      padding:25px; transition:.3s; box-shadow:-20px 0 70px rgba(0,0,0,.6);
+      display:flex; flex-direction:column;
     }
     .cart.open { right:0; }
-    .cart-head { display:flex; justify-content:space-between; margin-bottom:20px; }
-    .cart-item { padding:15px 0; border-bottom:1px solid var(--border); }
-    .cart-total { margin-top:20px; display:flex; justify-content:space-between; font-weight:800; color:var(--yellow-glow); }
+    .cart-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .cart-items { flex:1; overflow-y:auto; }
+    .cart-item { padding:14px 0; border-bottom:1px solid var(--border); }
+    .cart-total { margin-top:20px; display:flex; justify-content:space-between; font-weight:800; color:var(--yellow-glow); font-size:20px; }
 
-    @media(max-width:1000px) {
+    @media(max-width:1024px) {
       .grid { grid-template-columns:repeat(2,1fr); }
-      .categories { grid-template-columns:repeat(3,1fr); }
-      .features { grid-template-columns:repeat(2,1fr); }
+      .zb-grid { grid-template-columns:repeat(3, 1fr); }
       .hero { grid-template-columns:1fr; }
       .nav-links { display:none; }
-      .menu-btn { display:block; }
-    }
-    @media(max-width:600px) {
-      .nav { padding:12px 4%; }
-      .nav-actions .icon-btn { display:none; }
-      .hero, section { padding:55px 5%; }
-      h1 { letter-spacing:-2px; }
-      .grid, .features { grid-template-columns:1fr; }
-      .categories { grid-template-columns:repeat(2,1fr); }
-      .viewer-wrap, model-viewer { min-height:360px; height:360px; }
-      .email-box { flex-direction:column; }
     }
   </style>
 </head>
@@ -242,18 +220,13 @@
     </a>
 
     <div class="nav-links">
+      <a href="#zbrush-section">ZBrush Tools</a>
       <a href="#models">3D Models</a>
-      <a href="#categories">Categories</a>
-      <a href="#free">Free Models</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
     </div>
 
     <div class="nav-actions">
-      <button class="icon-btn" onclick="alert('Search feature ready for backend connection.')">⌕</button>
       <button class="icon-btn" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
-      <button class="login-btn" onclick="openLogin()">Login / Sign Up</button>
-      <button class="menu-btn" onclick="alert('Mobile menu can be connected to the navigation.')">☰</button>
+      <button class="login-btn" id="userBtn" onclick="openLogin()">Login / Sign Up</button>
     </div>
   </nav>
 
@@ -261,163 +234,147 @@
     <section class="hero">
       <div>
         <span class="badge">✦ Premium 3D Marketplace</span>
-        <h1>Premium <span class="gradient-text">3D Models</span> for Creators</h1>
-        <p>Discover high-quality 3D models crafted for games, animation, VFX, 3D printing and creative projects.</p>
-        <div class="hero-buttons">
-          <a class="primary" href="#models">Explore Models</a>
-          <a class="secondary" href="#about">View My 3D Work</a>
-        </div>
+        <h1>ZBrush Assets & <span class="gradient-text">3D Models</span></h1>
+        <p>Discover high-quality 3D models, ZBrush Alphas, Custom Brushes, and Procedural Textures crafted for digital sculptors.</p>
+        <a class="primary" href="#zbrush-section">Explore ZBrush Studio</a>
       </div>
 
       <div class="viewer-wrap">
         <model-viewer
           src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
-          camera-controls
-          auto-rotate
-          shadow-intensity="1"
-          exposure="1.1"
-          alt="Reonic 3D model preview">
+          camera-controls auto-rotate shadow-intensity="1" exposure="1.1" alt="3D model">
         </model-viewer>
         <div class="viewer-label">Interactive 3D Preview • Reonic 3D</div>
       </div>
     </section>
 
+    <!-- ZBRUSH ASSET & FUNCTION BAR -->
+    <div class="zbrush-toolbar" id="zbrush-section">
+      <div class="zbrush-header">
+        <h3 style="font-size:20px; font-weight:700;">🖌️ ZBrush Toolset Presets</h3>
+        <div class="zb-tabs">
+          <button class="zb-tab active" onclick="switchZbTab('alphas', event)">Alphas</button>
+          <button class="zb-tab" onclick="switchZbTab('brushes', event)">Brushes</button>
+          <button class="zb-tab" onclick="switchZbTab('textures', event)">Textures</button>
+          <button class="zb-tab" onclick="switchZbTab('materials', event)">Materials</button>
+        </div>
+      </div>
+
+      <div class="zb-grid" id="zbGrid"></div>
+    </div>
+
     <section id="models">
       <div class="section-head">
         <div>
-          <h2>Featured Models</h2>
-          <p>Premium assets for your next creative project.</p>
+          <h2>Featured Models & Packs</h2>
+          <p>Premium assets for ZBrush, Blender, and Unreal Engine.</p>
         </div>
-        <a href="#" class="secondary">View All →</a>
       </div>
-
       <div class="grid" id="productGrid"></div>
-    </section>
-
-    <section id="categories">
-      <div class="section-head">
-        <div>
-          <h2>Explore Categories</h2>
-          <p>Find the right asset quickly.</p>
-        </div>
-      </div>
-
-      <div class="grid categories">
-        <div class="cat"><div class="cat-icon">🧑‍🎨</div><span>Characters</span></div>
-        <div class="cat"><div class="cat-icon">🐎</div><span>Animals</span></div>
-        <div class="cat"><div class="cat-icon">🕉️</div><span>Mythology</span></div>
-        <div class="cat"><div class="cat-icon">🚗</div><span>Vehicles</span></div>
-        <div class="cat"><div class="cat-icon">🏛️</div><span>Architecture</span></div>
-        <div class="cat"><div class="cat-icon">💎</div><span>Jewelry</span></div>
-        <div class="cat"><div class="cat-icon">🗿</div><span>Sculptures</span></div>
-        <div class="cat"><div class="cat-icon">🌲</div><span>Environment</span></div>
-        <div class="cat"><div class="cat-icon">🎮</div><span>Game Assets</span></div>
-        <div class="cat"><div class="cat-icon">🖨️</div><span>3D Printing</span></div>
-        <div class="cat"><div class="cat-icon">🧰</div><span>Props</span></div>
-        <div class="cat"><div class="cat-icon">✨</div><span>Other</span></div>
-      </div>
-    </section>
-
-    <section id="free">
-      <div class="section-head">
-        <div>
-          <h2>Free 3D Models</h2>
-          <p>Start creating with selected free assets.</p>
-        </div>
-      </div>
-      <div class="grid">
-        <article class="card">
-          <div class="thumb">◇</div>
-          <div class="card-body">
-            <h3>Free Sci-Fi Prop</h3>
-            <div class="meta">OBJ • FBX • Game Asset</div>
-            <div class="price-row"><span class="price">FREE</span><button class="buy" onclick="addToCart('Free Sci-Fi Prop',0)">Get Model</button></div>
-          </div>
-        </article>
-        <article class="card">
-          <div class="thumb">◈</div>
-          <div class="card-body">
-            <h3>Free Stone Statue</h3>
-            <div class="meta">OBJ • STL • Sculpture</div>
-            <div class="price-row"><span class="price">FREE</span><button class="buy" onclick="addToCart('Free Stone Statue',0)">Get Model</button></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section id="about">
-      <div class="section-head">
-        <div>
-          <h2>Why Reonic 3D?</h2>
-          <p>A creator-focused marketplace built around quality and simplicity.</p>
-        </div>
-      </div>
-      <div class="features">
-        <div class="feature"><div style="color:var(--yellow-bright)">◈</div><b>High Quality</b><p>Professional 3D assets with clear specifications and previews.</p></div>
-        <div class="feature"><div style="color:var(--yellow-bright)">🔒</div><b>Secure Downloads</b><p>Designed for protected digital delivery after purchase.</p></div>
-        <div class="feature"><div style="color:var(--yellow-bright)">⚡</div><b>Multiple Formats</b><p>Support formats such as OBJ, FBX, STL, GLB and more.</p></div>
-        <div class="feature"><div style="color:var(--yellow-bright)">♡</div><b>Creator Focused</b><p>Simple discovery, wishlist, cart and purchasing experience.</p></div>
-      </div>
-    </section>
-
-    <section id="contact">
-      <div class="newsletter">
-        <h2>Stay Updated</h2>
-        <p>Get notified about new Reonic 3D model releases.</p>
-        <form class="email-box" onsubmit="subscribe(event)">
-          <input id="email" type="email" placeholder="Your email address" required />
-          <button class="primary">Subscribe</button>
-        </form>
-      </div>
     </section>
   </main>
 
-  <footer>
-    <div><strong>REONIC 3D</strong><br>“Create. Sculpt. Inspire.”</div>
-    <div class="footer-links">
-      <a href="#">Privacy</a>
-      <a href="#">Terms</a>
-      <a href="#">Refund Policy</a>
-      <a href="#">License</a>
-      <a href="#">Contact</a>
-    </div>
-  </footer>
-
+  <!-- Login Modal -->
   <div class="modal" id="loginModal" onclick="closeLogin(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <button class="close" onclick="closeLogin()">×</button>
       <h2>Welcome to Reonic 3D</h2>
-      <div class="field"><label>Email</label><input type="email" placeholder="you@example.com"></div>
+      <div class="field"><label>Email</label><input type="email" id="emailInput" placeholder="you@example.com"></div>
       <div class="field"><label>Password</label><input type="password" placeholder="••••••••"></div>
-      <button class="primary" style="width:100%;margin-top:8px" onclick="alert('Connect this form to your real authentication backend.')">Login</button>
-      <button class="secondary" style="width:100%;margin-top:10px" onclick="alert('Connect Google OAuth before using this in production.')">Continue with Google</button>
+      <button class="primary" style="width:100%;margin-top:6px" onclick="manualLogin()">Login</button>
+      
+      <div style="margin: 15px 0; color: var(--muted); font-size: 13px;">OR</div>
+
+      <div class="google-wrap">
+        <div id="g_id_onload"
+             data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+             data-callback="handleCredentialResponse">
+        </div>
+        <div class="g_id_signin" data-type="standard" data-theme="filled_black" data-size="large"></div>
+      </div>
     </div>
   </div>
 
+  <!-- Cart Drawer -->
   <aside class="cart" id="cart">
     <div class="cart-head">
       <h2>Your Cart</h2>
       <button class="icon-btn" onclick="openCart()">×</button>
     </div>
-    <div id="cartItems"><p style="color:#9ca3af">Your cart is empty.</p></div>
+    <div class="cart-items" id="cartItems"><p style="color:#9ca3af">Your cart is empty.</p></div>
     <div class="cart-total"><span>Total</span><span id="cartTotal">$0</span></div>
-    <button class="primary" style="width:100%;margin-top:18px" onclick="checkout()">Checkout</button>
+    <button class="primary" style="width:100%;margin-top:18px" onclick="payWithRazorpay()">Checkout with Razorpay</button>
   </aside>
 
   <script>
+    const zbData = {
+      alphas: [
+        { icon: "🌀", name: "Skin Micro-Details", price: 12 },
+        { icon: "🐉", name: "Dragon Scales Alpha", price: 15 },
+        { icon: "🛡️", name: "Armor Damage Pack", price: 18 },
+        { icon: "🌋", name: "Rock & Cliff Heightmaps", price: 14 },
+        { icon: "🧬", name: "Alien Wrinkles Alpha", price: 10 },
+        { icon: "🧵", name: "Cloth Stitches & Seams", price: 9 }
+      ],
+      brushes: [
+        { icon: "🖌️", name: "ClayTubes Custom FX", price: 15 },
+        { icon: "✨", name: "Orb Curve Hair Brush", price: 20 },
+        { icon: "🔨", name: "Hard Surface Trim", price: 16 },
+        { icon: "🧬", name: "Creature IMM Brush", price: 25 },
+        { icon: "🔥", name: "Flame Detail Brush", price: 12 },
+        { icon: "⚡", name: "Crack & Damage VDM", price: 18 }
+      ],
+      textures: [
+        { icon: "🧱", name: "4K Stylized Stone", price: 10 },
+        { icon: "🪵", name: "Procedural Bark Pack", price: 12 },
+        { icon: "🪙", name: "Smart Gold Metal PBR", price: 8 },
+        { icon: "🦖", name: "Reptile Leather PBR", price: 14 },
+        { icon: "⚡", name: "Sci-Fi Panel Texture", price: 16 },
+        { icon: "❄️", name: "Ice & Glacier Maps", price: 11 }
+      ],
+      materials: [
+        { icon: "🔮", name: "ZBrush MatCap Pack", price: 15 },
+        { icon: "🗿", name: "Clay Sculpture Mat", price: 7 },
+        { icon: "💎", name: "Subsurface Jade Glass", price: 12 },
+        { icon: "⚙️", name: "Bronze & Chiseled Brass", price: 9 },
+        { icon: "👽", name: "Chitin Alien Shell", price: 14 },
+        { icon: "🎨", name: "ZBrush Stylized Toon", price: 10 }
+      ]
+    };
+
+    function renderZbTab(category) {
+      const container = document.getElementById("zbGrid");
+      container.innerHTML = zbData[category].map(item => `
+        <div class="zb-item" onclick="addToCart('${item.name}', ${item.price})">
+          <span class="zb-icon">${item.icon}</span>
+          <span>${item.name}</span>
+          <span style="color:var(--yellow-bright); margin-top:4px;">$${item.price}</span>
+        </div>
+      `).join("");
+    }
+
+    function switchZbTab(category, evt) {
+      document.querySelectorAll(".zb-tab").forEach(tab => tab.classList.remove("active"));
+      if(evt) evt.target.classList.add("active");
+      renderZbTab(category);
+    }
+
     const products = [
       {name:"Warrior Character", cat:"Character", format:"ZTL • OBJ • FBX", price:29},
       {name:"Horse Sculpture", cat:"Animal", format:"ZTL • OBJ • STL", price:24},
       {name:"Temple Sculpture", cat:"Architecture", format:"OBJ • FBX • STL", price:35},
       {name:"Premium Jewelry", cat:"Jewelry", format:"OBJ • STL", price:19},
-      {name:"Fantasy Creature", cat:"Character", format:"OBJ • FBX • GLB", price:32},
-      {name:"Classic Statue", cat:"Sculpture", format:"OBJ • STL", price:22},
+      {name:"Fantasy Creature Pack", cat:"Character", format:"ZTL • OBJ • GLB", price:32},
+      {name:"Classic Statue", cat:"Sculpture", format:"ZTL • OBJ • STL", price:22},
       {name:"Sci-Fi Vehicle", cat:"Vehicle", format:"FBX • GLB • OBJ", price:27},
       {name:"Environment Pack", cat:"Environment", format:"FBX • GLB", price:39}
     ];
 
     const grid = document.getElementById("productGrid");
     const cart = [];
+    let currentUser = null;
+
+    renderZbTab('alphas');
 
     products.forEach((p, i) => {
       const card = document.createElement("article");
@@ -452,8 +409,10 @@
       let total = 0;
       box.innerHTML = cart.map((item, i) => {
         total += item.price;
-        return `<div class="cart-item"><b>${item.name}</b><br><span style="color:#9ca3af">$${item.price}</span>
-          <button style="float:right;background:none;border:0;color:#f87171" onclick="removeCart(${i})">Remove</button></div>`;
+        return `<div class="cart-item">
+          <b>${item.name}</b><br><span style="color:#9ca3af">$${item.price}</span>
+          <button style="float:right;background:none;border:0;color:#f87171" onclick="removeCart(${i})">Remove</button>
+        </div>`;
       }).join("");
       document.getElementById("cartTotal").textContent = "$" + total;
     }
@@ -477,16 +436,58 @@
       }
     }
 
-    function checkout() {
-      if (!cart.length) return alert("Your cart is empty.");
-      alert("Checkout UI is ready. Connect Razorpay/Stripe on the server before accepting real payments.");
+    function handleCredentialResponse(response) {
+      const payload = parseJwt(response.credential);
+      currentUser = { name: payload.name, email: payload.email };
+      document.getElementById("userBtn").textContent = "Hi, " + payload.given_name;
+      closeLogin();
     }
 
-    function subscribe(e) {
-      e.preventDefault();
-      alert("Newsletter UI is ready. Connect your email service/backend.");
-      e.target.reset();
+    function parseJwt(token) {
+      var base64Url = token.split('.')[1];
+      var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    }
+
+    function manualLogin() {
+      const email = document.getElementById("emailInput").value || "User";
+      currentUser = { email: email, name: email };
+      document.getElementById("userBtn").textContent = "Account";
+      closeLogin();
+    }
+
+    function payWithRazorpay() {
+      if (!cart.length) return alert("Your cart is empty!");
+      
+      const totalAmountUSD = cart.reduce((sum, item) => sum + item.price, 0);
+      const amountInINR = totalAmountUSD * 83;
+
+      const options = {
+        key: "rzp_test_YOUR_KEY_HERE",
+        amount: amountInINR * 100,
+        currency: "INR",
+        name: "Reonic 3D Marketplace",
+        description: "Purchase ZBrush Assets",
+        handler: function (response) {
+          alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+          cart.length = 0;
+          renderCart();
+          openCart();
+        },
+        prefill: {
+          name: currentUser ? currentUser.name : "Customer",
+          email: currentUser ? currentUser.email : "customer@example.com"
+        },
+        theme: { color: "#f59e0b" }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
     }
   </script>
 </body>
 </html>
+  
